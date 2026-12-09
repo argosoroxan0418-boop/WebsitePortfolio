@@ -807,6 +807,26 @@ section .inner>*{min-width:0}
   .video-category .vid-hover-layer{display:none}
 }
 
+
+/* Work visibility + resilient media fallbacks (desktop and mobile) */
+#work .inner.reveal{opacity:1!important;transform:none!important;filter:none!important;visibility:visible!important}
+#work .videos-block{display:block!important;visibility:visible!important}
+#work .video-category{display:block!important;visibility:visible!important}
+#work .video-category .video-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#work .video-category .vid{display:flex!important;visibility:visible!important;opacity:1!important;min-height:0!important}
+#work .video-category .vid-media{position:relative;display:block!important;aspect-ratio:9/16!important;background:linear-gradient(145deg,#10232B,#07151B 62%,#167F8D)!important}
+#work .video-category .vid-media:before{content:"VIDEO PREVIEW";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#B4E8ED;font-size:clamp(10px,1.1vw,14px);font-weight:800;letter-spacing:.18em;opacity:.8;z-index:0}
+#work .video-category .vid-poster{position:relative;z-index:1;width:100%;height:100%;object-fit:contain!important;background:transparent!important}
+#work .video-category .vid-poster.is-broken{display:none!important}
+#work .video-category .vid-hover-layer{z-index:2}
+#work .video-category .vid-play{z-index:4}
+#work .video-category .vid-number,#work .video-category .vid-tag{z-index:5}
+#work .graphic-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+#work .graphic-card{display:block!important;visibility:visible!important;opacity:1!important}
+@media(min-width:700px){#work .video-category .video-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1100px){#work .video-category .video-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:480px){#work .video-category .video-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#work .video-category .vid-meta{padding:9px 8px 11px}#work .video-category .vid-media{aspect-ratio:9/16!important}}
+@media(max-width:340px){#work .video-category .video-grid,#work .graphic-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -856,7 +876,7 @@ section .inner>*{min-width:0}
     <h2 class="h2">Selected creative work</h2>
     <p class="lead">A selection of social content, visual assets, and editing samples. Project context and outcomes can be discussed during an introduction.</p>
     <div class="samples stagger" id="samples"></div>
-    <div class="videos-block" id="videosBlock" hidden>
+    <div class="videos-block" id="videosBlock">
       <div class="eyebrow">Video editing portfolio</div>
       <h2 class="h2">Video work across different industries</h2>
       <p class="lead">Explore selected edits by content type. Select any project to watch the video.</p>
@@ -1070,7 +1090,7 @@ var ASSETS = {"samples": ["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2w
   $('samples').innerHTML = ASSETS.samples.map(function(src,i){ return '<figure style="--k:'+i+'"><img src="'+src+'" alt="Sample work '+(i+1)+'" loading="lazy"></figure>'; }).join('');
   $('graphicDesignGrid').innerHTML = CONFIG.graphicDesign.map(function(id,i){
     var src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w1200';
-    return '<button class="graphic-card" type="button" data-graphic-id="'+esc(id)+'" aria-label="View graphic design thumbnail '+(i+1)+'"><img src="'+src+'" alt="YouTube thumbnail design '+(i+1)+'" loading="lazy" referrerpolicy="no-referrer"><span>Thumbnail Design · '+String(i+1).padStart(2,'0')+'</span></button>';
+    return '<button class="graphic-card" type="button" data-graphic-id="'+esc(id)+'" aria-label="View graphic design thumbnail '+(i+1)+'"><img src="'+src+'" alt="YouTube thumbnail design '+(i+1)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'"><span>Thumbnail Design · '+String(i+1).padStart(2,'0')+'</span></button>';
   }).join('');
   function logos(id,list){ $(id).innerHTML = list.map(function(t,i){ return '<img style="--k:'+i+'" src="'+t[1]+'" alt="'+esc(t[0])+'" loading="lazy">'; }).join(''); }
   logos('tools1',ASSETS.tools1); logos('tools2',ASSETS.tools2);
@@ -1087,7 +1107,7 @@ var ASSETS = {"samples": ["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2w
         allVideoIds.push(id);
         var title = category.title + ' · ' + String(vi+1).padStart(2,'0');
         var thumb = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w1200';
-        return '<button class="vid" type="button" data-id="'+esc(id)+'" data-thumb="'+esc(thumb)+'" aria-label="Preview '+esc(title)+'"><div class="vid-media"><img class="vid-poster" src="'+esc(thumb)+'" alt="'+esc(title)+' thumbnail" loading="lazy" referrerpolicy="no-referrer"><div class="vid-hover-layer" aria-hidden="true"></div><div class="vid-play"><i></i></div><span class="vid-number">'+String(vi+1).padStart(2,'0')+'</span><span class="vid-tag">'+esc(category.title)+'</span></div><div class="vid-meta"><strong>'+esc(title)+'</strong><small>'+esc(category.title)+'</small><em>OPEN VIDEO IN DRIVE ↗</em></div></button>';
+        return '<button class="vid" type="button" data-id="'+esc(id)+'" data-thumb="'+esc(thumb)+'" aria-label="Preview '+esc(title)+'"><div class="vid-media"><img class="vid-poster" src="'+esc(thumb)+'" alt="'+esc(title)+' thumbnail" loading="lazy" referrerpolicy="no-referrer" onerror="this.classList.add(\'is-broken\')"><div class="vid-hover-layer" aria-hidden="true"></div><div class="vid-play"><i></i></div><span class="vid-number">'+String(vi+1).padStart(2,'0')+'</span><span class="vid-tag">'+esc(category.title)+'</span></div><div class="vid-meta"><strong>'+esc(title)+'</strong><small>'+esc(category.title)+'</small><em>OPEN VIDEO IN DRIVE ↗</em></div></button>';
       }).join('');
       return '<section class="video-category"><div class="video-category-head"><h3>'+esc(category.title)+'</h3><span>'+category.videos.length+' projects</span></div><div class="video-grid">'+cards+'</div></section>';
     }).join('');
